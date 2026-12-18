@@ -1,0 +1,48 @@
+{
+  "_label": "SYNTHETIC DEMO DATA. Fernpad is a fictional product. Evidence items are invented demo records, not real studies.",
+  "name": "Fernpad Pro — Q1 launch (fictional)",
+  "product_category": "consumer_saas_subscription",
+  "markets": ["UK", "US", "IN"],
+  "channel": "paid_social",
+  "audience": "adults 18+ who take notes for work or study",
+  "sponsorship": {"material_connection": false},
+  "product_facts": {
+    "product": "Fernpad Pro, a note-taking app with automatic tagging",
+    "prices": {"US": "$4.99/month", "UK": "£4.49/month", "IN": "₹299/month"},
+    "trial": "14-day free trial; billing starts monthly after the trial unless cancelled",
+    "cancellation": "Cancel anytime from account settings; no cancellation fee"
+  },
+  "evidence": [
+    {
+      "evidence_id": "ev-speed-01",
+      "title": "Internal usability study (SYNTHETIC demo record)",
+      "summary": "40 participants; median note-capture time with auto-tagging was up to 30% faster than without it.",
+      "provenance": "fictional demo data authored for ClaimGuard",
+      "supports_claim_types": ["performance"],
+      "keywords": ["faster", "speed", "quicker"],
+      "values": [{"value": 30, "unit": "%", "comparator": "up_to", "metric": "faster note capture"}],
+      "reviewer_confirmed": false
+    },
+    {
+      "evidence_id": "ev-trial-01",
+      "title": "Trial terms (product facts)",
+      "summary": "14-day free trial, then monthly billing.",
+      "provenance": "campaign product facts",
+      "supports_claim_types": ["trial"],
+      "keywords": ["free", "trial", "days"],
+      "values": [{"value": 14, "unit": "day", "comparator": "eq", "metric": "trial length"}],
+      "reviewer_confirmed": true
+    },
+    {
+      "evidence_id": "ev-cancel-01",
+      "title": "Cancellation terms (product facts)",
+      "summary": "Cancel anytime from account settings; no cancellation fee.",
+      "provenance": "campaign product facts",
+      "supports_claim_types": ["guarantee", "availability", "other"],
+      "keywords": ["cancel"],
+      "values": [],
+      "reviewer_confirmed": true
+    }
+  ],
+  "copy": "Fernpad Pro is the #1 note app for busy people. Capture ideas 2x faster with AI tagging. Try it free for 14 days, then $4.99/month. Cancel anytime."
+}

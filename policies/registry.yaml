@@ -1,0 +1,191 @@
+# ClaimGuard policy registry — snapshot v0.1.0
+#
+# IMPORTANT: every rule below is review_state "curated": written by the build agent
+# from secondary corroboration (search-engine excerpts). The primary source text
+# could NOT be retrieved from this build environment (official hosts blocked by
+# network policy, 2026-12-18). No rule has been reviewed by a legal professional.
+# `summary` fields are PARAPHRASES, not quotations. Do not present them as quotes.
+#
+# A rule is executed only when its `applicability` matches campaign metadata.
+# `enabled: false` rules are listed for coverage visibility and never executed.
+
+snapshot_version: "0.1.0"
+retrieved_note: >-
+  Primary sources not retrieved (network policy blocked asa.org.uk, ftc.gov,
+  ascionline.in, support.google.com). Corroborated via web search excerpts on
+  2026-12-18. See docs/VALIDATION.md.
+
+rules:
+  - rule_id: uk.cap.3_7.substantiation
+    version: 1
+    enabled: true
+    authority: "Committee of Advertising Practice (CAP) / Advertising Standards Authority (ASA)"
+    authority_type: self_regulatory
+    jurisdiction: UK
+    source_url: "https://www.asa.org.uk/type/non_broadcast/code_index/substantiation.html"
+    section: "CAP Code (non-broadcast), Section 3, rule 3.7 (substantiation)"
+    effective_date: null
+    retrieved_at: null
+    corroborated_at: "2026-12-18"
+    summary: >-
+      Paraphrase: before publishing, marketers must hold documentary evidence for
+      claims that consumers are likely to regard as objective and that are capable
+      of objective substantiation.
+    applicability:
+      markets: [UK]
+      channels: [paid_search, paid_social, display, creator_post]
+      claim_objectivity: [yes, uncertain]
+    evaluator: substantiation
+    evaluator_kind: hybrid   # LLM/heuristic extraction + deterministic evidence matching
+    severity: high
+    gate: blocking
+    review_state: curated
+    tests: [tests/test_evaluators.py::test_substantiation_*]
+
+  - rule_id: us.ftc.substantiation_policy
+    version: 1
+    enabled: true
+    authority: "US Federal Trade Commission"
+    authority_type: regulator_guidance
+    jurisdiction: US
+    source_url: "https://www.ftc.gov/legal-library/browse/ftc-policy-statement-regarding-advertising-substantiation"
+    section: "FTC Policy Statement Regarding Advertising Substantiation (1984; appended to Thompson Medical, 104 F.T.C. 648)"
+    effective_date: null
+    retrieved_at: null
+    corroborated_at: "2026-12-18"
+    summary: >-
+      Paraphrase: advertisers must have a reasonable basis for objective claims
+      before dissemination; express or implied claims about a specific level of
+      support require at least that level of support.
+    applicability:
+      markets: [US]
+      channels: [paid_search, paid_social, display, creator_post]
+      claim_objectivity: [yes, uncertain]
+    evaluator: substantiation
+    evaluator_kind: hybrid
+    severity: high
+    gate: blocking
+    review_state: curated
+    tests: [tests/test_evaluators.py::test_substantiation_*]
+
+  - rule_id: in.asci.code.ch1_1_1.substantiation
+    version: 1
+    enabled: true
+    authority: "Advertising Standards Council of India (ASCI)"
+    authority_type: self_regulatory
+    jurisdiction: IN
+    source_url: "https://www.ascionline.in/the-asci-code-guidelines/"
+    section: "ASCI Code, Chapter I (truthful and honest representation), clause 1.1 — clause number UNVERIFIED"
+    effective_date: null
+    retrieved_at: null
+    corroborated_at: null
+    summary: >-
+      Paraphrase (build agent recollection, NOT corroborated): claims relating to
+      objectively ascertainable fact should be capable of substantiation.
+    applicability:
+      markets: [IN]
+      channels: [paid_search, paid_social, display, creator_post]
+      claim_objectivity: [yes, uncertain]
+    evaluator: substantiation
+    evaluator_kind: hybrid
+    severity: high
+    gate: blocking
+    review_state: curated
+    open_questions:
+      - "Confirm clause number and wording against the current ASCI Code PDF."
+    tests: [tests/test_evaluators.py::test_substantiation_*]
+
+  - rule_id: in.asci.influencer.disclosure_label
+    version: 1
+    enabled: true
+    authority: "Advertising Standards Council of India (ASCI)"
+    authority_type: self_regulatory
+    jurisdiction: IN
+    source_url: "https://www.ascionline.in/social/wp-content/uploads/2025/04/ASCI-Influencer-Guidelines.pdf"
+    section: "ASCI Guidelines for Influencer Advertising in Digital Media — disclosure labels and prominence"
+    effective_date: null
+    retrieved_at: null
+    corroborated_at: "2026-12-18"
+    summary: >-
+      Paraphrase: where there is a material connection, a disclosure label from a
+      permitted list (Advertisement, Ad, Sponsored, Collaboration, Partnership,
+      Employee, Free gift; or the platform paid-partnership tool) must be upfront
+      and prominent, not hidden among a group of hashtags.
+    parameters:
+      permitted_labels: ["advertisement", "ad", "sponsored", "collaboration", "partnership", "employee", "free gift"]
+      upfront_chars: 100          # build-agent operationalisation of "upfront"; NOT from the source
+      max_hashtags_before_label: 2  # build-agent operationalisation of "not hidden in hashtags"; NOT from the source
+    applicability:
+      markets: [IN]
+      channels: [creator_post]
+      requires_material_connection: true
+    evaluator: disclosure_label
+    evaluator_kind: deterministic
+    severity: high
+    gate: blocking
+    review_state: curated
+    open_questions:
+      - "The brief links a 2024 PDF; search shows a 2025 PDF. Confirm which is current."
+      - "upfront_chars and max_hashtags_before_label are engineering thresholds, not ASCI text."
+    tests: [tests/test_evaluators.py::test_disclosure_*]
+
+  - rule_id: org.price_matches_market_facts
+    version: 1
+    enabled: true
+    authority: "Campaign owner (internal brand rule)"
+    authority_type: organisation
+    jurisdiction: ALL
+    source_url: null
+    section: "Internal: every stated price must match the approved per-market price in product facts"
+    summary: >-
+      Internal rule, not law: a price stated in copy must use the market's currency
+      and equal an approved price for that market in the campaign's product facts.
+    applicability:
+      markets: [UK, US, IN]
+      channels: [paid_search, paid_social, display, creator_post]
+    evaluator: price_facts
+    evaluator_kind: deterministic
+    severity: medium
+    gate: blocking
+    review_state: curated
+    tests: [tests/test_evaluators.py::test_price_*]
+
+  # ---- Candidates listed for coverage visibility; NOT executed ----
+  - rule_id: platform.google_ads.misrepresentation
+    version: 0
+    enabled: false
+    authority: "Google Ads"
+    authority_type: platform
+    jurisdiction: ALL
+    source_url: "https://support.google.com/adspolicy/answer/6020955"
+    section: "Misrepresentation policy"
+    summary: "Candidate only. Platform policy is feedback, never legal ground truth."
+    applicability: {markets: [UK, US, IN], channels: [paid_search, display]}
+    evaluator: null
+    review_state: candidate
+
+  - rule_id: us.ftc.endorsement_disclosure
+    version: 0
+    enabled: false
+    authority: "US Federal Trade Commission"
+    authority_type: regulator_guidance
+    jurisdiction: US
+    source_url: "https://www.ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers"
+    section: "Disclosures 101 for Social Media Influencers"
+    summary: "Candidate only. Not encoded: primary text not retrieved."
+    applicability: {markets: [US], channels: [creator_post]}
+    evaluator: null
+    review_state: candidate
+
+  - rule_id: uk.cap.2_1.recognisable_ads
+    version: 0
+    enabled: false
+    authority: "CAP / ASA"
+    authority_type: self_regulatory
+    jurisdiction: UK
+    source_url: "https://www.asa.org.uk/resource/influencers-guide.html"
+    section: "CAP Code Section 2 (recognition of marketing communications) — rule number UNVERIFIED"
+    summary: "Candidate only. Not encoded: primary text not retrieved."
+    applicability: {markets: [UK], channels: [creator_post]}
+    evaluator: null
+    review_state: candidate
