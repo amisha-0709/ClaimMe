@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClaimGuard — compliance CI for ad copy</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">◆</span> ClaimGuard <span class="tag">prototype</span></div>
+  <div id="health" class="health" role="status" aria-live="polite">checking…</div>
+</header>
+<p class="disclaimer">PASS means a configured, unreviewed check passed — never legal clearance. Policy rules are curated paraphrases pending expert review. Arena respondents are fictional simulations.</p>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" aria-selected="true" data-tab="campaign">Campaign</button>
+  <button role="tab" aria-selected="false" data-tab="pipeline">Pipeline</button>
+  <button role="tab" aria-selected="false" data-tab="atlas">Atlas</button>
+  <button role="tab" aria-selected="false" data-tab="arena">Arena</button>
+  <button role="tab" aria-selected="false" data-tab="versions">Versions &amp; gate</button>
+  <button role="tab" aria-selected="false" data-tab="policies">Policies</button>
+</nav>
+
+<main>
+<section id="tab-campaign" role="tabpanel">
+  <div class="cols">
+    <form id="campaign-form" class="card">
+      <h2>New campaign</h2>
+      <label>Name <input name="name" required></label>
+      <label>Channel
+        <select name="channel"><option>paid_social</option><option>paid_search</option><option>display</option><option>creator_post</option></select>
+      </label>
+      <fieldset><legend>Markets</legend>
+        <label class="inline"><input type="checkbox" name="markets" value="UK" checked> UK</label>
+        <label class="inline"><input type="checkbox" name="markets" value="US" checked> US</label>
+        <label class="inline"><input type="checkbox" name="markets" value="IN" checked> IN</label>
+      </fieldset>
+      <label class="inline"><input type="checkbox" name="material_connection"> Material connection (sponsored creator content)</label>
+      <label>Master copy <textarea name="copy" rows="4" required></textarea></label>
+      <label>Product facts (JSON) <textarea name="product_facts" rows="5" class="mono"></textarea></label>
+      <label>Evidence (JSON array) <textarea name="evidence" rows="7" class="mono"></textarea></label>
+      <div class="row"><button type="button" id="load-sample">Load sample (synthetic)</button><button type="submit" class="primary">Create campaign</button></div>
+      <p id="form-error" class="error" role="alert"></p>
+    </form>
+    <div class="card">
+      <h2>Campaigns</h2>
+      <ul id="campaign-list" class="list"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="tab-pipeline" role="tabpanel" hidden>
+  <div class="card">
+    <div class="row space"><h2 id="pipe-title">Pipeline</h2>
+      <div class="row"><select id="run-mode" aria-label="Run mode"><option value="auto">auto</option><option value="live">live LLM</option><option value="offline">offline heuristic</option></select>
+      <button id="run-btn" class="primary">Run checks on selected version</button></div></div>
+    <ol id="stages" class="stages" aria-label="Pipeline stages"></ol>
+    <div class="cols"><div><h3>Copy with spans</h3><p id="annotated" class="copy"></p></div>
+    <div><h3>Event log</h3><ol id="events" class="events mono"></ol></div></div>
+    <h3>Checks</h3>
+    <table class="tbl"><thead><tr><th>Market</th><th>Rule</th><th>Status</th><th>Span</th><th>Reason</th><th>Source</th></tr></thead><tbody id="checks"></tbody></table>
+  </div>
+</section>
+
+<section id="tab-atlas" role="tabpanel" hidden>
+  <div class="card"><h2>Atlas — market × rule</h2><div id="atlas"></div></div>
+</section>
+
+<section id="tab-arena" role="tabpanel" hidden>
+  <div class="card arena">
+    <div class="row space"><h2>Arena — interpretation probes</h2>
+      <div class="row"><button id="arena-btn" class="primary">Run panel on selected version</button>
+      <label class="inline"><input type="checkbox" id="reduce-motion"> Reduce motion</label></div></div>
+    <p class="note">Each avatar is one fictional simulated respondent with a stored response. Hypotheses only — not representative of any population, not a legal finding.</p>
+    <div class="row">
+      <label>Question <select id="arena-q"></select></label>
+      <label>Market <select id="arena-m"><option value="">all</option><option>UK</option><option>US</option><option>IN</option></select></label>
+      <label>Arena run <select id="arena-run"></select></label>
+      <label>Compare with <select id="arena-cmp"><option value="">—</option></select></label>
+    </div>
+    <p class="legend" aria-label="Legend"><span>● circle = UK persona</span><span>■ square = US persona</span><span>◆ diamond = IN persona</span><span>⚑ = answer flagged as interpretation risk</span><span>dashed ring = pending</span></p>
+    <div class="svgwrap"><svg id="arena-svg" role="img" aria-label="Respondent clusters" viewBox="0 0 960 420"></svg></div>
+    <div id="arena-detail" class="detail" aria-live="polite"></div>
+    <details><summary>Accessible table of responses</summary><table class="tbl"><thead><tr><th>Persona</th><th>Market</th><th>Status</th><th>Answer</th><th>Explanation</th><th>Quoted fragment</th></tr></thead><tbody id="arena-table"></tbody></table></details>
+    <div id="arena-compare"></div>
+  </div>
+</section>
+
+<section id="tab-versions" role="tabpanel" hidden>
+  <div class="cols">
+    <div class="card"><h2>Versions</h2><ol id="version-list" class="timeline"></ol>
+      <h3>New revision</h3>
+      <textarea id="new-copy" rows="4" aria-label="Revised copy"></textarea>
+      <div class="row"><button id="save-version">Save as child of selected</button><button id="repair-btn">Propose repair (LLM)</button><button id="localise-btn">Localise prices</button></div>
+      <p id="ver-error" class="error" role="alert"></p>
+    </div>
+    <div class="card"><h2>Diff &amp; gate</h2>
+      <div class="row"><label>Compare against <select id="diff-against"></select></label></div>
+      <p id="diff" class="copy"></p><div id="diff-outcome"></div>
+      <h3>Release gate</h3><div id="gate"></div>
+      <div class="row"><input id="reviewer" placeholder="Reviewer name" aria-label="Reviewer name">
+        <label class="inline"><input type="checkbox" id="ack"> I reviewed advisory interpretation risks</label>
+        <button id="approve-btn" class="primary">Approve exact version</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-policies" role="tabpanel" hidden>
+  <div class="card"><h2>Policy registry</h2><p id="pol-note" class="note"></p>
+  <table class="tbl"><thead><tr><th>Rule</th><th>Enabled</th><th>Authority</th><th>Scope</th><th>Review state</th><th>Summary (paraphrase)</th></tr></thead><tbody id="policies"></tbody></table></div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
